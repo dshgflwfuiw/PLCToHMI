@@ -1,0 +1,33 @@
+## .gitignore 内容
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.cache
+*.dll
+packages/
+
+# Visual Studio
+*.vcxproj.user
+*.dbmdl
+
+# Rider
+.idea/
+
+# Publish output
+publish/
+
+# Temp build artifacts
+temp_build/
+
+# NuGet
+*.nupkg
+packages.lock.json
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
