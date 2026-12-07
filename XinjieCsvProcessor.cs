@@ -30,12 +30,22 @@ public class XinjieCsvProcessor : PlcCsvProcessorBase
         { "Y_Extension", "Y_Extension" },
     };
 
+    protected override bool ShouldSkipAddress(string plcAddr, string varName, Action<string>? log)
+    {
+        if (Regex.IsMatch(plcAddr, @"^(?:D|HD|CD|TD|HCD|HTD)\d+[LH]$", RegexOptions.IgnoreCase))
+        {
+            return true;
+        }
+
+        return base.ShouldSkipAddress(plcAddr, varName, log);
+    }
+
     /// <summary>
     /// 解析信捷 PLC 地址（支持 H 停电保持前缀变体与扩展继电器逻辑，地址 >= 10000 自动映射为扩展区）
     /// </summary>
     protected override (string symbol, string address) ParseAddress(string plcAddr, string varName, Action<string>? log)
     {
-        var match = Regex.Match(plcAddr, @"^([MDXY]|H[MDXY]|CD|TD|HCD|HTD)(\d+)([LH]?)$", RegexOptions.IgnoreCase);
+        var match = Regex.Match(plcAddr, @"^([MDXY]|H[MDXY]|CD|TD|HCD|HTD)(\d+)$", RegexOptions.IgnoreCase);
         if (!match.Success)
         {
             log?.Invoke($"无法解析信捷变量 '{varName}' 的地址 '{plcAddr}'。");
@@ -44,13 +54,6 @@ public class XinjieCsvProcessor : PlcCsvProcessorBase
 
         var prefix = match.Groups[1].Value.ToUpperInvariant();
         var numberText = match.Groups[2].Value;
-        var byteSuffix = match.Groups[3].Value.ToUpperInvariant();
-
-        if (byteSuffix.Length > 0 && prefix is not ("D" or "HD" or "CD" or "TD" or "HCD" or "HTD"))
-        {
-            log?.Invoke($"无法解析信捷变量 '{varName}' 的地址 '{plcAddr}'：L/H 后缀仅支持字元件。");
-            return ("UNKNOWN", plcAddr);
-        }
 
         if (int.TryParse(numberText, out int number))
         {
@@ -66,6 +69,6 @@ public class XinjieCsvProcessor : PlcCsvProcessorBase
         }
 
         string symbol = PrefixMapping.TryGetValue(prefix, out var mapped) ? mapped : prefix;
-        return (symbol, numberText + byteSuffix);
+        return (symbol, numberText);
     }
 }

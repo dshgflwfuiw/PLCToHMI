@@ -129,13 +129,13 @@ namespace PlcToHmi
                 var xinjie = new XinjieCsvProcessor();
                 string tempCsv = Path.GetTempFileName() + ".csv";
                 File.WriteAllText(tempCsv, "Name;Address;Type\nNormal_M;M10;BOOL\nExt_Input;X10001;BOOL\nLow_Byte;D4000L;BOOL\nHigh_Byte;D4000H;BOOL\nRetentive_Low_Byte;HD4003l;BOOL", Encoding.UTF8);
-                var rows = xinjie.ParsePlcCsvToHmiRows(tempCsv, null);
+                var logs = new List<string>();
+                var rows = xinjie.ParsePlcCsvToHmiRows(tempCsv, logs.Add);
 
+                Assert("信捷处理器：忽略字地址 L/H 后缀标签", rows != null && rows.Count == 2);
+                Assert("信捷处理器：忽略 L/H 标签时不逐条记录日志", !logs.Any(message => message.Contains("L/H 后缀", StringComparison.Ordinal)));
                 Assert("信捷处理器：常规 M 继电器", rows?[0][2] == "M" && rows?[0][3] == "10");
                 Assert("信捷处理器：地址>=10000 自动映射为 X_Extension", rows?[1][2] == "X_Extension" && rows?[1][3] == "10001");
-                Assert("信捷处理器：D 字元件低字节后缀", rows?[2][2] == "D" && rows?[2][3] == "4000L" && rows?[2][5] == "Bit");
-                Assert("信捷处理器：D 字元件高字节后缀", rows?[3][2] == "D" && rows?[3][3] == "4000H" && rows?[3][5] == "Bit");
-                Assert("信捷处理器：HD 字元件后缀忽略大小写", rows?[4][2] == "HD" && rows?[4][3] == "4003L");
 
                 File.Delete(tempCsv);
             }
